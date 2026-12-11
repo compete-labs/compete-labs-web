@@ -23,6 +23,7 @@ import { getPrizeTotal } from '../lib/competition-selectors';
 import { PageContainer } from "@/components/ui/page-primitives";
 import { NotFoundUI } from "@/components/ui/not-found-ui";
 import { formatMoney } from "@/lib/format";
+import { getIpfsGatewayBase } from "@/lib/ipfs";
 import { notFound } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { OrganizationCompetitionDetailView } from "./organization-competition-detail-view";
@@ -143,7 +144,7 @@ export function CompetitionDetail({
   );
 
   const guidebookCid = apiCompetition?.guidebook_cid || effectiveCompetition?.guidebookUrl;
-  const ipfsGatewayUrl = (process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL || "http://localhost:8081/ipfs").replace(/\/$/, "");
+  const ipfsGatewayUrl = getIpfsGatewayBase();
   const guidebookUrl = guidebookCid
     ? guidebookCid.startsWith("http://") || guidebookCid.startsWith("https://")
       ? guidebookCid

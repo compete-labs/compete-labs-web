@@ -1,29 +1,54 @@
-export const DEFAULT_IPFS_GATEWAY = "http://0.0.0.0:8003/api/ipfs"
-export const DEFAULT_IPFS_API_URL = "http://0.0.0.0:8003/api/ipfs"
+export const DEFAULT_IPFS_BASE_URL = "http://localhost:8003"
+export const DEFAULT_IPFS_GATEWAY = `${DEFAULT_IPFS_BASE_URL}/api/ipfs`
+export const DEFAULT_IPFS_API_URL = `${DEFAULT_IPFS_BASE_URL}/api/ipfs`
 export const DEFAULT_IPFS_API_KEY = "da33e3d02af0b592730131c495ee50c3"
 
 /**
- * Returns the normalized base URL for the IPFS gateway.
- * Defaults to "http://0.0.0.0:8003/api/ipfs".
- * If the environment variable provides a base URL like "http://0.0.0.0:8003" without
- * an "/ipfs" path suffix, it normalizes it to "http://0.0.0.0:8003/api/ipfs".
+ * Normalizes an IPFS service base URL (e.g. "http://localhost:8003") into the
+ * gateway base that maps to the fetch endpoint: `${base}/api/ipfs`.
+ * Values that already end with "/api/ipfs" or "/ipfs" are preserved.
  */
-export function getIpfsGatewayBase(): string {
-  const envUrl = process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL?.trim()
-  if (!envUrl) {
-    return DEFAULT_IPFS_GATEWAY
+function normalizeFromBase(baseUrl: string): string {
+  const clean = baseUrl.replace(/\/$/, "")
+  if (clean.endsWith("/api/ipfs") || clean.endsWith("/ipfs")) {
+    return clean
   }
-
-  const clean = envUrl.replace(/\/$/, "")
-  if (!clean.endsWith("/ipfs")) {
-    return `${clean}/api/ipfs`
-  }
-  return clean
+  return `${clean}/api/ipfs`
 }
 
 /**
- * Converts a CID or IPFS URI (e.g. "ipfs://Qm..." or "bafy...") to a full HTTP gateway URL.
- * Preserves URLs that already start with http:// or https://.
+ * Legacy gateway values keep their own path conventions: a value ending in
+ * "/ipfs" is used as-is, anything else gets the "/api/ipfs" suffix.
+ */
+function normalizeFromGateway(gatewayUrl: string): string {
+  const clean = gatewayUrl.replace(/\/$/, "")
+  if (clean.endsWith("/ipfs")) {
+    return clean
+  }
+  return `${clean}/api/ipfs`
+}
+
+/**
+ * Returns the normalized base URL used to build IPFS fetch URLs.
+ * Prefers `NEXT_PUBLIC_IPFS_BASE_URL` (service root, e.g. http://localhost:8003)
+ * and falls back to the legacy `NEXT_PUBLIC_IPFS_GATEWAY_URL`.
+ */
+export function getIpfsGatewayBase(): string {
+  const baseEnv = process.env.NEXT_PUBLIC_IPFS_BASE_URL?.trim()
+  if (baseEnv) {
+    return normalizeFromBase(baseEnv)
+  }
+
+  const legacyEnv = process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL?.trim()
+  if (!legacyEnv) {
+    return DEFAULT_IPFS_GATEWAY
+  }
+  return normalizeFromGateway(legacyEnv)
+}
+
+/**
+ * Converts a CID or IPFS URI (e.g. "ipfs://Qm..." or "bafy...") to a full HTTP
+ * gateway URL. Preserves URLs that already start with http:// or https://.
  */
 export function resolveIpfsUrl(cidOrUri?: string | null): string {
   if (!cidOrUri) return ""
@@ -39,23 +64,24 @@ export function resolveIpfsUrl(cidOrUri?: string | null): string {
 }
 
 /**
- * Returns the normalized IPFS API upload endpoint URL.
- * Defaults to "http://0.0.0.0:8003/api/ipfs".
+ * Returns the normalized IPFS upload endpoint URL (`/api/ipfs`).
+ * Prefers `NEXT_PUBLIC_IPFS_BASE_URL` / `IPFS_BASE_URL` (service root).
  */
 export function getIpfsApiUrl(): string {
-  const envUrl = (
+  const baseEnv =
+    process.env.NEXT_PUBLIC_IPFS_BASE_URL?.trim() ||
+    process.env.IPFS_BASE_URL?.trim()
+  if (baseEnv) {
+    return normalizeFromBase(baseEnv)
+  }
+
+  const legacyEnv = (
     process.env.IPFS_API_URL ||
     process.env.NEXT_PUBLIC_IPFS_API_URL ||
     ""
   ).trim()
-
-  if (!envUrl) {
+  if (!legacyEnv) {
     return DEFAULT_IPFS_API_URL
   }
-
-  const clean = envUrl.replace(/\/$/, "")
-  if (clean.endsWith("/api/ipfs")) {
-    return clean
-  }
-  return `${clean}/api/ipfs`
+  return normalizeFromBase(legacyEnv)
 }

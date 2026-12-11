@@ -6,6 +6,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useAccount, useChainId } from 'wagmi';
 import { useQuery } from '@tanstack/react-query';
 import { fetchApiMe, fetchTeamDetail, fetchTeamSubmissionResult, getStoredToken } from '@/lib/competitions-api';
+import { getIpfsGatewayBase } from '@/lib/ipfs';
 import {
     ChevronRight,
     FileText,
@@ -80,9 +81,7 @@ function TeamDetailContent() {
 
     const submission = submissionRes?.data;
     const rawCid = submission?.document_cid?.replace(/^ipfs:\/\//, "") || "";
-    const ipfsGatewayBase = (
-        process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL || "http://localhost:8081/ipfs"
-    ).replace(/\/$/, "");
+    const ipfsGatewayBase = getIpfsGatewayBase();
     const ipfsGatewayUrl = rawCid ? `${ipfsGatewayBase}/${rawCid}` : "";
 
     const shortCid = rawCid

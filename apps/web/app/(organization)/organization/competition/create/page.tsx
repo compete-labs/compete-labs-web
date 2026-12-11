@@ -1881,7 +1881,7 @@ export default function CreateCompetition() {
                             <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                             <span>
                                 {isUploadingIpfs
-                                    ? 'Uploading certificate and guidebook files to Kubo IPFS (http://127.0.0.1:5001/api/v0/add)...'
+                                    ? 'Uploading certificate and guidebook files to IPFS (/api/ipfs)...'
                                     : isWritePending
                                         ? 'Awaiting transaction signature in wallet...'
                                         : 'Transaction submitted! Waiting for block confirmation...'}

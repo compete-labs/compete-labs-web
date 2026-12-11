@@ -20,6 +20,7 @@ import {
 import { routes } from "@/lib/routes";
 import { fetchApiMe, getStoredToken } from "@/lib/competitions-api";
 import { updateOrganizationProfile } from "@/lib/profile-api";
+import { getIpfsGatewayBase } from "@/lib/ipfs";
 
 function formatKuboGatewayUrl(cidOrUrl?: string | null): string | null {
   if (!cidOrUrl) return null;
@@ -32,9 +33,7 @@ function formatKuboGatewayUrl(cidOrUrl?: string | null): string | null {
   ) {
     return trimmed;
   }
-  const ipfsGatewayUrl = (
-    process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL || "http://localhost:8081/ipfs"
-  ).replace(/\/$/, "");
+  const ipfsGatewayUrl = getIpfsGatewayBase();
   return `${ipfsGatewayUrl}/${trimmed.replace(/^ipfs:\/\//, "")}`;
 }
 

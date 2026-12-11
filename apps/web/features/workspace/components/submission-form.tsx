@@ -19,6 +19,7 @@ import {
 } from "../lib/submission-validation"
 import type { SubmissionDraft } from "../types"
 import { useSiteActions } from "@/components/layout/site-actions"
+import { getIpfsGatewayBase } from "@/lib/ipfs"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   DEFAULT_CHAIN_ID,
@@ -57,9 +58,7 @@ function SubmissionEditor({
   const [feedback, setFeedback] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const ipfsGatewayBase = (
-    process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL || "http://localhost:8081/ipfs"
-  ).replace(/\/$/, "")
+  const ipfsGatewayBase = getIpfsGatewayBase()
   const cleanCid = existingCid?.replace(/^ipfs:\/\//, "") || ""
   const kuboDraftUrl = cleanCid ? `${ipfsGatewayBase}/${cleanCid}` : ""
 
@@ -353,9 +352,7 @@ function SubmissionDetailsView({
   onEdit: () => void
 }) {
   const rawCid = submission.document_cid?.replace(/^ipfs:\/\//, "") || ""
-  const ipfsGatewayBase = (
-    process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL || "http://localhost:8081/ipfs"
-  ).replace(/\/$/, "")
+  const ipfsGatewayBase = getIpfsGatewayBase()
   const kuboGatewayUrl = rawCid ? `${ipfsGatewayBase}/${rawCid}` : ""
 
   return (

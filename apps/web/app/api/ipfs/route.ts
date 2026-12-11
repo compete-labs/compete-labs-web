@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { DEFAULT_IPFS_API_KEY, getIpfsApiUrl } from '@/lib/ipfs';
 
 export async function POST(req: NextRequest) {
     try {
         const formData = await req.formData();
-        const ipfsEndpoint = process.env.NEXT_PUBLIC_IPFS_API_URL || 'http://127.0.0.1:5001';
+        const ipfsEndpoint = getIpfsApiUrl();
+        const apiKey = process.env.IPFS_API_KEY || DEFAULT_IPFS_API_KEY;
 
-        const res = await fetch(`${ipfsEndpoint}/api/v0/add`, {
+        const res = await fetch(ipfsEndpoint, {
             method: 'POST',
+            headers: { 'X-API-KEY': apiKey },
             body: formData,
         });
 
         if (!res.ok) {
             const errText = await res.text();
-            return NextResponse.json({ error: `Kubo IPFS upload failed: ${errText}` }, { status: res.status });
+            return NextResponse.json({ error: `IPFS upload failed: ${errText}` }, { status: res.status });
         }
 
         const text = await res.text();

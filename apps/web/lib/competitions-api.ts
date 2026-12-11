@@ -4,6 +4,7 @@ import type {
   CompetitionCategory,
 } from "@/features/competitions/types"
 import { TOKENS, getTokenSymbol, getTokenByAddress } from "./tokens"
+import { getIpfsGatewayBase } from "./ipfs"
 
 export { TOKENS, getTokenSymbol, getTokenByAddress }
 
@@ -927,9 +928,7 @@ export function mapApiCompetitionToCompetition(
       .replace(/^-|-$/g, "")
     : apiComp.id
   const slug = generatedSlug || apiComp.id
-  const ipfsGatewayUrl = (
-    process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL || "http://localhost:8081/ipfs"
-  ).replace(/\/$/, "")
+  const ipfsGatewayUrl = getIpfsGatewayBase()
   const guidebookUrl = apiComp.guidebook_cid
     ? apiComp.guidebook_cid.startsWith("http://") ||
       apiComp.guidebook_cid.startsWith("https://")
@@ -1132,9 +1131,7 @@ export function toIpfsGatewayUrl(cidOrUrl?: string | null): string | null {
   ) {
     return trimmed
   }
-  const ipfsGatewayUrl = (
-    process.env.NEXT_PUBLIC_IPFS_GATEWAY_URL || "http://localhost:8081/ipfs"
-  ).replace(/\/$/, "")
+  const ipfsGatewayUrl = getIpfsGatewayBase()
   return `${ipfsGatewayUrl}/${trimmed.replace(/^ipfs:\/\//, "")}`
 }
 
