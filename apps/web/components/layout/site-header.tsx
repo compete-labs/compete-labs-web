@@ -1,6 +1,5 @@
 "use client"
 import Link from "next/link"
-import Image from "next/image"
 import { useState, useEffect } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { routes } from "@/lib/routes"
@@ -10,19 +9,12 @@ export function Brand() {
   return (
     <Link
       href={routes.home}
-      aria-label="Cobalt Protocol home"
+      aria-label="Compete Labs home"
       className="inline-flex items-center gap-2 font-heading text-lg font-extrabold tracking-tight"
     >
-      <Image
-        src="/icon.webp"
-        alt="Cobalt Protocol logo"
-        width={200}
-        height={50}
-        priority
-        loading="eager"
-        style={{ height: "auto", width: "auto" }}
-        className="w-[200px] object-contain"
-      />
+      <span className="text-[26px] leading-none tracking-tight text-[#2055DE]">
+        Compete Labs
+      </span>
     </Link>
   )
 }

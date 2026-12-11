@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import { useSiteActions } from "@/components/layout/site-actions"
 import { AccountMenu } from "@/components/layout/account-menu"
 
@@ -21,17 +20,12 @@ const NavBar = () => {
         <>
             <nav className="sticky top-0 z-50 h-17.5 w-full px-6 md:px-16 lg:px-24 xl:px-32 flex items-center justify-between bg-white/95 backdrop-blur-md transition-all">
                 {/* Logo */}
-                <a href="/">
-                    <Image
-                        src="/icon.webp"
-                        alt="Logo"
-                        width={300}
-                        height={75}
-                        priority
-                        loading="eager"
-                        style={{ height: "auto", width: "auto" }}
-                        className="w-[300px] object-contain"
-                    />
+                <a
+                    href="/"
+                    aria-label="Compete Labs home"
+                    className="font-heading text-2xl font-extrabold tracking-tight text-[#2055DE]"
+                >
+                    Compete Labs
                 </a>
 
                 {/* Connect Wallet / Account Menu */}
