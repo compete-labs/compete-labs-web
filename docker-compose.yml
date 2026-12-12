@@ -1,0 +1,66 @@
+# Standalone stack for compete.labs-web (Next.js monorepo).
+#
+#   docker compose up -d --build
+#   docker compose logs -f web
+#
+# NEXT_PUBLIC_* values are inlined at build time, so they are passed as build
+# args. Runtime-only values (IPFS_BASE_URL, contract addresses) are passed as
+# container environment and point at services on the host.
+#
+# Defaults assume the API runs on http://localhost:3001 and the IPFS service on
+# http://localhost:8003 from the browser's point of view.
+
+name: compete-labs-web
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_COBALT_API_URL: ${NEXT_PUBLIC_COBALT_API_URL:-/api/v1}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+        NEXT_PUBLIC_AI_API_URL: ${NEXT_PUBLIC_AI_API_URL:-http://localhost:8001/api}
+        NEXT_PUBLIC_IPFS_BASE_URL: ${NEXT_PUBLIC_IPFS_BASE_URL:-http://localhost:8003}
+        NEXT_PUBLIC_COMPETITION_CONTRACT: ${NEXT_PUBLIC_COMPETITION_CONTRACT:-0x9fB313D9d54d6917C6c2B2ce45b7e7CF31515ed8}
+        NEXT_PUBLIC_TREASURY_PRIZE_CONTRACT: ${NEXT_PUBLIC_TREASURY_PRIZE_CONTRACT:-}
+        NEXT_PUBLIC_TREASURY_PLATFORM_CONTRACT: ${NEXT_PUBLIC_TREASURY_PLATFORM_CONTRACT:-}
+        NEXT_PUBLIC_PRICE_COMPETITION_MANAGER_CONTRACT: ${NEXT_PUBLIC_PRICE_COMPETITION_MANAGER_CONTRACT:-}
+        NEXT_PUBLIC_LISTING_TOKEN_PRIZE_CONTRACT: ${NEXT_PUBLIC_LISTING_TOKEN_PRIZE_CONTRACT:-}
+        NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID:-}
+    image: localhost/compete-labs-web:local
+    container_name: compete-labs-web
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: ${WEB_PORT:-3000}
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Server components and route handlers call the API inside the container,
+      # so they need a host-reachable URL. The browser keeps using
+      # NEXT_PUBLIC_API_URL.
+      COBALT_API_URL: ${WEB_COBALT_API_URL:-http://host.docker.internal:3001}
+      # Server-side IPFS calls run inside the container, so they cannot use
+      # localhost. Browser calls keep using the default localhost:8003.
+      IPFS_BASE_URL: ${WEB_IPFS_BASE_URL:-http://host.docker.internal:8003}
+      IPFS_API_KEY: ${IPFS_API_KEY:-da33e3d02af0b592730131c495ee50c3}
+      COMPETITION_CONTRACT: ${NEXT_PUBLIC_COMPETITION_CONTRACT:-0x9fB313D9d54d6917C6c2B2ce45b7e7CF31515ed8}
+      TREASURY_PRIZE_CONTRACT: ${TREASURY_PRIZE_CONTRACT:-}
+      TREASURY_PLATFORM_CONTRACT: ${TREASURY_PLATFORM_CONTRACT:-}
+      PRICE_COMPETITION_MANAGER_CONTRACT: ${PRICE_COMPETITION_MANAGER_CONTRACT:-}
+      LISTING_TOKEN_PRIZE_CONTRACT: ${LISTING_TOKEN_PRIZE_CONTRACT:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${WEB_PORT:-3000}:${WEB_PORT:-3000}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O /dev/null http://localhost:${PORT:-3000}/ || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
