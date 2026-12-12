@@ -70,7 +70,10 @@ export interface UserProfileResponse {
   errors: null | any
 }
 
-const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
+const rawApiUrl =
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.COBALT_API_URL ||
+  "http://localhost:3001"
 const API_BASE_URL = rawApiUrl.endsWith("/api/v1")
   ? rawApiUrl
   : `${rawApiUrl.replace(/\/$/, "")}/api/v1`

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useAccount, useChainId, useWriteContract, usePublicClient } from 'wagmi';
-import { BaseError, decodeErrorResult } from 'viem';
+import { BaseError, decodeErrorResult, getAddress } from 'viem';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     fetchApiMe,
@@ -606,14 +606,19 @@ export default function DetermineWinner() {
                 throw new Error(`Invalid numeric payload from API (expected competition_onchain_id numeric, got winner_id=${String(onchainWinnerId)} competition_onchain_id=${String(onchainCompetitionId)} — check API/contract address and chain)`);
             }
 
-            // 2. Call Smart Contract
-            const competitionContractAddress = getCompetitionContractAddress();
+            // 2. Call Smart Contract — ALWAYS use the contract address the API
+            // signed against (data.contract_address). The hash includes
+            // address(this), so any other address reverts InvalidSignature.
+            const signedContractAddress =
+                data?.contract_address && /^0x[0-9a-fA-F]{40}$/.test(data.contract_address)
+                    ? getAddress(data.contract_address)
+                    : getCompetitionContractAddress();
 
             // Pre-simulate to decode custom error before triggering MetaMask popup
             if (publicClient && address) {
                 try {
                     await publicClient.simulateContract({
-                        address: competitionContractAddress,
+                        address: signedContractAddress,
                         abi: CompetitionManagerABI as any,
                         functionName: "setWinner",
                         args: [
@@ -642,7 +647,7 @@ export default function DetermineWinner() {
             }
 
             const tx = await writeContractAsync({
-                address: competitionContractAddress,
+                address: signedContractAddress,
                 abi: CompetitionManagerABI as any,
                 functionName: "setWinner",
                 args: [

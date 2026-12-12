@@ -34,6 +34,13 @@ function normalizeFromGateway(gatewayUrl: string): string {
  * and falls back to the legacy `NEXT_PUBLIC_IPFS_GATEWAY_URL`.
  */
 export function getIpfsGatewayBase(): string {
+  // Server-side rendering and route handlers run inside the container where
+  // the public host name (127.0.0.1) is not reachable; prefer the runtime URL.
+  const serverBase = process.env.IPFS_BASE_URL?.trim()
+  if (serverBase) {
+    return normalizeFromBase(serverBase)
+  }
+
   const baseEnv = process.env.NEXT_PUBLIC_IPFS_BASE_URL?.trim()
   if (baseEnv) {
     return normalizeFromBase(baseEnv)
@@ -69,8 +76,8 @@ export function resolveIpfsUrl(cidOrUri?: string | null): string {
  */
 export function getIpfsApiUrl(): string {
   const baseEnv =
-    process.env.NEXT_PUBLIC_IPFS_BASE_URL?.trim() ||
-    process.env.IPFS_BASE_URL?.trim()
+    process.env.IPFS_BASE_URL?.trim() ||
+    process.env.NEXT_PUBLIC_IPFS_BASE_URL?.trim()
   if (baseEnv) {
     return normalizeFromBase(baseEnv)
   }

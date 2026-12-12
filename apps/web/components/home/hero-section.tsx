@@ -45,7 +45,7 @@ const lifecycle = [
 ]
 
 const partners = [
-  { name: "BotChain", logo: "/botchain.png", className: "rounded-[6px]" },
+  { name: "Celo", logo: "/celo-celo-logo.webp", className: "rounded-[6px]" },
   { name: "Bittensor", logo: "/bittensor.webp" },
   { name: "MetaMask", logo: "/metamask.png" },
   { name: "Tether", logo: "/tether.png" },

@@ -83,7 +83,7 @@ export default function TeamScoreDetailPage() {
                 {/* Score Summary Card */}
                 <div className="bg-white rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl border-2 text-2xl font-bold tabular-nums ${scoreColor(team.score)}`}>
+                        <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl border-2 text-lg font-bold tabular-nums ${scoreColor(team.score)}`}>
                             {team.score}
                         </div>
                         <div>
